@@ -3,250 +3,332 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UFood - Usuario</title>
+    <title>UFood - App Visual</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
-        body { font-family: 'Inter', sans-serif; }
-        .map-placeholder {
-            background-image: url('https://upload.wikimedia.org/wikipedia/commons/e/ec/OpenStreetMap_Standard_map_sample.png');
-            background-size: cover;
-            background-position: center;
-        }
-        /* Transiciones suaves */
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         .fade-enter-active, .fade-leave-active { transition: opacity 0.3s ease; }
         .fade-enter-from, .fade-leave-to { opacity: 0; }
     </style>
 </head>
-<body class="bg-gray-50 text-gray-800">
+<body class="bg-gray-50 text-gray-800 antialiased">
 
 <div id="app" class="flex h-screen overflow-hidden">
 
-    <aside class="w-64 bg-white border-r border-gray-200 hidden md:flex flex-col">
-        <div class="p-6 flex flex-col items-center justify-center gap-3">
-            <div class="w-20 h-20 rounded-full bg-white text-white flex items-center justify-center text-2xl font-bold shadow-lg overflow-hidden">
-                <img v-if="logoSrc && !logoFailed" :src="logoSrc" @error="logoFailed=true" class="w-full h-full object-cover">
-                <span v-else>UF</span>
+    <aside class="w-72 bg-white border-r border-gray-100 hidden md:flex flex-col shadow-[4px_0_24px_rgba(0,0,0,0.02)] z-10">
+        <div class="p-8 flex flex-col items-center gap-4">
+            <div class="relative group">
+                <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 p-1 shadow-xl">
+                    <div class="w-full h-full rounded-full bg-white flex items-center justify-center overflow-hidden relative">
+                        <img v-if="logoSrc && !logoFailed" :src="logoSrc" @error="logoFailed=true" class="w-full h-full object-cover">
+                        <span v-else class="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-600">UF</span>
+                    </div>
+                </div>
+                <div class="absolute bottom-1 right-1 w-6 h-6 bg-green-500 border-4 border-white rounded-full"></div>
             </div>
             
             <div class="text-center">
-                <p class="text-sm font-bold">{{ userName || 'Invitado' }}</p>
-                <p class="text-xs text-gray-500">Saldo: $120.00</p>
+                <h2 class="text-lg font-bold text-gray-900">{{ userName || 'Invitado' }}</h2>
+                <div class="mt-1 px-3 py-1 bg-indigo-50 text-indigo-700 rounded-full text-xs font-bold inline-block">
+                    Saldo: $120.00
+                </div>
             </div>
         </div>
         
-        <nav class="flex-1 px-4 space-y-1">
-            <button @click="view = 'home'" :class="view === 'home' ? 'bg-gray-100 text-black' : 'text-gray-500 hover:bg-gray-50'" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition text-left">
+        <nav class="flex-1 px-6 space-y-2 mt-2">
+            <button @click="view = 'home'" :class="view === 'home' ? 'bg-gray-900 text-white shadow-lg shadow-indigo-500/20' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'" class="w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl font-semibold transition-all duration-200 text-left">
                 <i class="ph ph-house text-xl"></i> Inicio
             </button>
-            <button @click="view = 'pedir'" :class="view === 'pedir' ? 'bg-gray-100 text-black' : 'text-gray-500 hover:bg-gray-50'" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium transition text-left">
-                <i class="ph ph-basket text-xl"></i> Ofertas
+            <button @click="view = 'pedir'" :class="view === 'pedir' ? 'bg-gray-900 text-white shadow-lg shadow-indigo-500/20' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'" class="w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl font-semibold transition-all duration-200 text-left">
+                <i class="ph ph-storefront text-xl"></i> Ofertas
             </button>
-            <button @click="view = 'historial'" :class="view === 'historial' ? 'bg-gray-100 text-black' : 'text-gray-500 hover:bg-gray-50'" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg font-medium text-left">
-                <i class="ph ph-clock-counter-clockwise text-xl"></i> Historial
+            <button @click="view = 'historial'" :class="view === 'historial' ? 'bg-gray-900 text-white shadow-lg shadow-indigo-500/20' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'" class="w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl font-semibold transition-all duration-200 text-left">
+                <i class="ph ph-receipt text-xl"></i> Historial
             </button>
         </nav>
 
-        <div class="p-4 border-t border-gray-100 text-center space-y-2">
-            <button v-if="!userLogged" @click="goToLogin" class="text-indigo-600 text-sm font-bold w-full py-2 hover:bg-indigo-50 rounded">Iniciar Sesión</button>
-            <button v-else @click="logoutUser" class="text-red-600 text-sm font-bold w-full py-2 hover:bg-red-50 rounded">Cerrar Sesión</button>
+        <div class="p-6 border-t border-gray-100 space-y-3">
+            <button v-if="!userLogged" @click="goToLogin" class="flex items-center justify-center gap-2 text-indigo-600 text-sm font-bold w-full py-2.5 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition">
+                <i class="ph ph-sign-in"></i> Iniciar Sesión
+            </button>
+            <button v-else @click="logoutUser" class="flex items-center justify-center gap-2 text-red-500 text-sm font-bold w-full py-2.5 hover:bg-red-50 rounded-xl transition">
+                <i class="ph ph-sign-out"></i> Cerrar Sesión
+            </button>
             
-            <button @click="seedDemo" class="text-xs text-gray-400 hover:text-indigo-500 underline">
-                ↻ Generar datos demo
+            <button @click="seedDemo" class="text-[10px] text-gray-300 hover:text-indigo-400 block text-center w-full mt-2 uppercase tracking-wider">
+                Restaurar Demo
             </button>
         </div>
     </aside>
 
-    <main class="flex-1 flex flex-col relative overflow-y-auto">
+    <main class="flex-1 flex flex-col relative overflow-y-auto bg-gray-50 scroll-smooth">
         
-        <header class="md:hidden bg-white p-4 sticky top-0 z-20 shadow-sm flex justify-between items-center">
-            <div class="font-bold text-lg">UFood</div>
-            <button @click="view = 'pedir'" class="bg-black text-white px-3 py-1 rounded text-sm">Ofertas</button>
+        <header class="md:hidden bg-white/80 backdrop-blur-md px-6 py-4 sticky top-0 z-30 flex justify-between items-center border-b border-gray-100">
+            <div class="font-bold text-xl bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-600">UFood</div>
+            <button @click="view = 'pedir'" class="bg-gray-900 text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg shadow-gray-900/20">
+                <i class="ph ph-plus mr-1"></i> Pedir
+            </button>
         </header>
 
-        <div v-if="view === 'home'" class="p-6 lg:p-10 max-w-5xl mx-auto w-full space-y-8">
+        <div v-if="view === 'home'" class="p-6 lg:p-10 max-w-6xl mx-auto w-full space-y-8 pb-20">
             
-            <div class="flex justify-between items-end">
-                <div>
-                    <h1 class="text-3xl font-bold mb-2">Hola, {{ userLogged ? userName : 'Estudiante' }} 👋</h1>
-                    <p class="text-gray-500">¿Qué se te antoja hoy?</p>
-                </div>
-                <button @click="view = 'pedir'" class="hidden md:block bg-black text-white px-6 py-3 rounded-xl font-bold hover:scale-105 transition shadow-lg">
-                    + Ver Ofertas
-                </button>
-            </div>
-
-            <div v-if="pedidoActivo" class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
-                <div class="h-32 map-placeholder w-full relative">
-                    <div class="absolute inset-0 bg-gradient-to-t from-white to-transparent"></div>
-                    <div class="absolute bottom-4 left-6">
-                        <span class="bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide animate-pulse">En curso</span>
-                    </div>
-                </div>
-
-                <div class="p-6">
-                    <div class="flex justify-between items-start mb-6">
-                        <div>
-                            <h2 class="text-2xl font-bold mb-1">{{ pedidoActivo.item }}</h2>
-                            <p class="text-gray-500 text-sm">Vendido por: {{ pedidoActivo.socio }}</p>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-2xl font-bold text-blue-600">${{ pedidoActivo.precio }}</p>
-                        </div>
-                    </div>
-
-                    <div class="relative mb-8">
-                        <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
-                            <div class="h-full bg-blue-600 transition-all duration-1000" :style="{ width: progreso + '%' }"></div>
-                        </div>
-                        <div class="flex justify-between text-xs font-medium text-gray-500 mt-2">
-                            <span :class="{'text-blue-600 font-bold': estado >= 1}">Enviado</span>
-                            <span :class="{'text-blue-600 font-bold': estado >= 2}">Aceptado</span>
-                            <span :class="{'text-blue-600 font-bold': estado >= 3}">En camino</span>
-                            <span :class="{'text-blue-600 font-bold': estado >= 4}">Llegó</span>
-                        </div>
-                    </div>
-
-                    <div v-if="estado >= 2" class="flex items-center bg-gray-50 p-4 rounded-xl mb-4 border border-gray-100">
-                        <div class="w-10 h-10 bg-indigo-100 rounded-full mr-3 flex items-center justify-center font-bold text-indigo-600">
-                            <i class="ph ph-moped text-xl"></i>
-                        </div>
-                        <div class="flex-1">
-                            <p class="font-bold text-sm text-gray-800">Tu pedido está en camino</p>
-                            <p class="text-xs text-gray-500">Llegada estimada: 5 min</p>
-                        </div>
-                        <button class="w-8 h-8 rounded-full bg-white border flex items-center justify-center text-green-600 shadow-sm hover:scale-110 transition"><i class="ph ph-phone"></i></button>
-                    </div>
-                    <div v-else class="bg-yellow-50 text-yellow-800 p-3 rounded-lg text-sm mb-4 flex items-center gap-2">
-                        <i class="ph ph-spinner animate-spin"></i> Buscando socio disponible...
-                    </div>
-
-                    <div class="flex gap-3">
-                        <button v-if="estado < 4" @click="cancelarPedido" class="flex-1 text-red-500 text-sm font-medium hover:bg-red-50 py-3 rounded-lg transition border border-red-100">Cancelar</button>
-                        <button v-if="estado === 4" @click="finalizar" class="flex-1 bg-black text-white font-bold py-3 rounded-lg transition hover:bg-gray-800">Confirmar Entrega</button>
-                    </div>
+            <div class="relative overflow-hidden rounded-3xl bg-gray-900 text-white shadow-2xl shadow-indigo-500/30">
+                <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=2070&auto=format&fit=crop" class="absolute inset-0 w-full h-full object-cover opacity-40">
+                <div class="relative p-8 md:p-12 z-10">
+                    <p class="text-indigo-300 font-bold uppercase tracking-wider text-xs mb-2">Bienvenido de nuevo</p>
+                    <h1 class="text-3xl md:text-5xl font-bold mb-4">Hola, {{ userLogged ? userName : 'Estudiante' }} 👋</h1>
+                    <p class="text-gray-300 max-w-md text-lg mb-8">¿Hambre o prisa? Encuentra comida y servicios dentro del campus en minutos.</p>
+                    <button @click="view = 'pedir'" class="bg-white text-gray-900 px-8 py-3.5 rounded-xl font-bold hover:scale-105 transition active:scale-95 shadow-[0_0_20px_rgba(255,255,255,0.3)]">
+                        Explorar Ofertas
+                    </button>
                 </div>
             </div>
 
-            <div v-else class="bg-white rounded-2xl border border-gray-100 p-6">
-                <div class="mb-4 flex justify-between items-center">
-                    <h3 class="text-lg font-bold text-gray-700">Sugerencias para ti</h3>
-                    <button @click="view = 'pedir'" class="text-blue-600 font-bold text-sm hover:underline">Ver todo</button>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div v-for="(p, i) in productos" :key="p.id" v-if="i < 3" class="bg-gray-50 p-4 rounded-xl border border-gray-100 hover:shadow-md transition flex items-center justify-between cursor-pointer" @click="comprarProducto(p)">
-                        <div>
-                            <div class="font-bold text-gray-800">{{ p.nombre }}</div>
-                            <div class="text-xs text-gray-500">{{ p.socio }}</div>
+            <div v-if="pedidoActivo" class="transform transition-all duration-500 hover:scale-[1.01]">
+                <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100">
+                    <div class="h-40 w-full relative bg-gray-200">
+                        <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&q=80&w=1000" class="w-full h-full object-cover opacity-80 mix-blend-multiply">
+                        <div class="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent"></div>
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1 rounded-lg text-xs font-bold shadow-sm">
+                            <i class="ph ph-map-pin text-red-500"></i> Seguimiento en vivo
                         </div>
-                        <div class="font-bold text-blue-600">${{ p.precio }}</div>
+                    </div>
+
+                    <div class="p-6 md:p-8 -mt-12 relative z-10">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+                            <div class="bg-white p-4 rounded-2xl shadow-lg border border-gray-50 flex items-center gap-4 w-full md:w-auto">
+                                <div class="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600 text-2xl overflow-hidden">
+                                     <img v-if="pedidoActivo.image" :src="pedidoActivo.image" class="w-full h-full object-cover">
+                                     <i v-else class="ph ph-package"></i>
+                                </div>
+                                <div>
+                                    <h2 class="text-xl font-bold text-gray-900 leading-tight">{{ pedidoActivo.item }}</h2>
+                                    <p class="text-gray-500 text-xs font-medium uppercase tracking-wide">Vendedor: {{ pedidoActivo.socio }}</p>
+                                </div>
+                            </div>
+                            <div class="text-right w-full md:w-auto">
+                                <span class="block text-3xl font-bold text-indigo-600">${{ pedidoActivo.precio }}</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-8">
+                            <div class="h-3 bg-gray-100 rounded-full overflow-hidden mb-3">
+                                <div class="h-full bg-gradient-to-r from-indigo-500 to-purple-600 transition-all duration-1000 relative" :style="{ width: progreso + '%' }">
+                                    <div class="absolute right-0 top-0 bottom-0 w-full bg-gradient-to-l from-white/30 to-transparent"></div>
+                                </div>
+                            </div>
+                            <div class="flex justify-between text-xs font-bold text-gray-400">
+                                <span :class="{'text-indigo-600': estado >= 1}">Enviado</span>
+                                <span :class="{'text-indigo-600': estado >= 2}">Aceptado</span>
+                                <span :class="{'text-indigo-600': estado >= 3}">En camino</span>
+                                <span :class="{'text-green-600': estado >= 4}">Llegó</span>
+                            </div>
+                        </div>
+
+                        <div v-if="estado >= 2" class="flex items-center gap-4 bg-indigo-50 p-5 rounded-2xl border border-indigo-100">
+                            <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-indigo-600 shadow-sm animate-bounce">
+                                <i class="ph ph-moped text-2xl"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-bold text-gray-900">Tu pedido está en camino</p>
+                                <p class="text-sm text-gray-600">Llega en aprox. <span class="font-bold text-indigo-600">5 min</span></p>
+                            </div>
+                            <button class="w-10 h-10 rounded-full bg-green-500 text-white shadow-lg shadow-green-500/30 flex items-center justify-center hover:scale-110 transition"><i class="ph ph-phone text-lg"></i></button>
+                        </div>
+                        <div v-else class="bg-amber-50 text-amber-800 p-4 rounded-xl text-sm font-medium flex items-center gap-3 animate-pulse">
+                            <i class="ph ph-spinner animate-spin text-xl"></i> Esperando confirmación del socio...
+                        </div>
+
+                        <div class="mt-6 flex gap-3">
+                            <button v-if="estado < 4" @click="cancelarPedido" class="flex-1 text-red-500 text-sm font-bold bg-red-50 hover:bg-red-100 py-3 rounded-xl transition">Cancelar Pedido</button>
+                            <button v-if="estado === 4" @click="finalizar" class="flex-1 bg-gray-900 text-white font-bold py-3 rounded-xl hover:bg-black shadow-lg">Confirmar Entrega</button>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <div>
-                <h3 class="font-bold text-lg mb-4">Historial Reciente</h3>
-                <div class="space-y-3">
-                    <div v-for="h in combinedHistory.slice(0, 3)" :key="h.uniqueId" class="flex items-center justify-between p-4 bg-white border border-gray-100 rounded-xl hover:shadow-sm transition">
-                        <div class="flex items-center gap-4">
-                            <div class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center text-xl text-gray-500">
-                                <i :class="h.icono || 'ph-package'"></i>
-                            </div>
-                            <div>
-                                <p class="font-bold text-sm">{{ h.item }}</p>
-                                <p class="text-xs text-gray-400">{{ h.fecha }} • {{ h.estado || 'Entregado' }}</p>
+                <div class="flex justify-between items-end mb-6">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-900">Populares cerca de ti</h3>
+                        <p class="text-gray-400 text-sm">Basado en tu ubicación actual</p>
+                    </div>
+                    <button @click="view = 'pedir'" class="text-indigo-600 font-bold text-sm hover:text-indigo-800 flex items-center gap-1">Ver todo <i class="ph ph-arrow-right"></i></button>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div v-for="(p, i) in productos" :key="p.id" v-if="i < 3" class="group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden flex flex-col h-full" @click="comprarProducto(p)">
+                        <div class="h-40 overflow-hidden relative">
+                            <img :src="p.image" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                            <div class="absolute top-3 left-3 bg-white/90 backdrop-blur px-2 py-1 rounded text-xs font-bold shadow-sm">
+                                {{ p.tiempoEntrega }}
                             </div>
                         </div>
-                        <span class="font-medium text-sm text-gray-600">${{ h.precio }}</span>
+                        <div class="p-5 flex-1 flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-bold text-lg text-gray-900 group-hover:text-indigo-600 transition-colors">{{ p.nombre }}</h4>
+                                <p class="text-sm text-gray-500 mt-1 line-clamp-2">{{ p.descripcion }}</p>
+                            </div>
+                            <div class="mt-4 flex justify-between items-center border-t border-gray-50 pt-4">
+                                <span class="text-xs font-bold text-gray-400 uppercase">{{ p.socio }}</span>
+                                <span class="font-bold text-lg text-gray-900 bg-gray-50 px-3 py-1 rounded-lg">${{ p.precio }}</span>
+                            </div>
+                        </div>
                     </div>
-                    <div v-if="combinedHistory.length === 0" class="text-center text-gray-400 py-4 text-sm">
-                        No hay pedidos recientes.
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+                <h3 class="font-bold text-lg mb-4 text-gray-900">Tu actividad reciente</h3>
+                <div class="space-y-4">
+                    <div v-for="h in combinedHistory.slice(0, 3)" :key="h.uniqueId" class="flex items-center justify-between group hover:bg-gray-50 p-2 -mx-2 rounded-xl transition">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-gray-100 rounded-xl flex items-center justify-center overflow-hidden flex-shrink-0 border border-gray-200">
+                                <img v-if="h.image" :src="h.image" class="w-full h-full object-cover">
+                                <i v-else :class="['ph', h.icono || 'ph-receipt']" class="text-xl text-gray-400"></i>
+                            </div>
+                            
+                            <div>
+                                <p class="font-bold text-sm text-gray-900">{{ h.item }}</p>
+                                <p class="text-xs text-gray-400">{{ h.fecha }}</p>
+                            </div>
+                        </div>
+                        <span class="font-mono font-medium text-sm text-gray-500">${{ h.precio }}</span>
+                    </div>
+                    <div v-if="combinedHistory.length === 0" class="text-center text-gray-400 py-4 text-sm italic">
+                        Sin pedidos recientes
                     </div>
                 </div>
             </div>
 
         </div>
 
-        <div v-if="view === 'pedir'" class="p-6 lg:p-10 max-w-3xl mx-auto w-full">
-            <button @click="view = 'home'" class="mb-4 text-gray-500 hover:text-black flex items-center gap-2">
-                <i class="ph ph-arrow-left"></i> Volver
-            </button>
-            
-            <h1 class="text-2xl font-bold mb-6">Marketplace UFood</h1>
+        <div v-if="view === 'pedir'" class="p-6 lg:p-10 max-w-5xl mx-auto w-full pb-20">
+            <div class="flex items-center gap-4 mb-8">
+                <button @click="view = 'home'" class="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition shadow-sm">
+                    <i class="ph ph-arrow-left text-lg"></i>
+                </button>
+                <h1 class="text-3xl font-bold">Ofertas Disponibles</h1>
+            </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-                <div v-for="p in productos" :key="p.id" class="bg-white p-5 border border-gray-200 rounded-xl flex flex-col justify-between hover:shadow-lg transition group">
-                    <div>
-                        <div class="flex justify-between items-start mb-2">
-                            <div>
-                                <h3 class="font-bold text-lg">{{ p.nombre }}</h3>
-                                <p class="text-xs text-gray-500">{{ p.socio }}</p>
-                            </div>
-                            <span class="bg-green-100 text-green-700 text-xs font-bold px-2 py-1 rounded">{{ p.tiempoEntrega }}</span>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                <div v-for="p in productos" :key="p.id" class="bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden group">
+                    <div class="h-48 overflow-hidden relative">
+                        <img :src="p.image" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute bottom-0 left-0 w-full h-1/2 bg-gradient-to-t from-black/60 to-transparent"></div>
+                        <div class="absolute bottom-4 left-4 text-white">
+                            <span class="bg-indigo-600 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider mb-1 inline-block">{{ p.tiempoEntrega }}</span>
+                            <div class="text-xs opacity-90">{{ p.socio }}</div>
                         </div>
-                        <p class="text-sm text-gray-600 mb-4">{{ p.descripcion }}</p>
                     </div>
-                    <div class="flex items-center justify-between mt-2 pt-4 border-t border-gray-100">
-                        <span class="font-bold text-xl">${{ p.precio }}</span>
-                        <button @click="comprarProducto(p)" class="bg-black text-white px-4 py-2 rounded-lg font-bold text-sm hover:bg-gray-800 transition">
-                            Pedir Ahora
+                    
+                    <div class="p-6 flex-1 flex flex-col">
+                        <div class="flex-1">
+                            <h3 class="font-bold text-xl text-gray-900 mb-2">{{ p.nombre }}</h3>
+                            <p class="text-sm text-gray-500 leading-relaxed">{{ p.descripcion }}</p>
+                        </div>
+                        
+                        <div class="flex items-center justify-between mt-6 pt-6 border-t border-gray-50">
+                            <div class="flex flex-col">
+                                <span class="text-xs text-gray-400 font-bold uppercase">Precio</span>
+                                <span class="font-bold text-2xl text-gray-900">${{ p.precio }}</span>
+                            </div>
+                            <button @click="comprarProducto(p)" class="bg-gray-900 text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-indigo-600 hover:shadow-lg hover:shadow-indigo-500/30 transition-all transform active:scale-95 flex items-center gap-2">
+                                Pedir Ahora <i class="ph ph-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-3xl p-8 text-white relative overflow-hidden shadow-2xl">
+                <i class="ph ph-magic-wand absolute -right-10 -top-10 text-[15rem] opacity-10 rotate-12"></i>
+                
+                <div class="relative z-10 max-w-2xl mx-auto">
+                    <div class="text-center mb-8">
+                        <h3 class="font-bold text-2xl mb-2">¿No encuentras lo que buscas?</h3>
+                        <p class="text-indigo-100">Crea una solicitud personalizada y un socio la aceptará.</p>
+                    </div>
+                    
+                    <div class="space-y-4 bg-white/10 backdrop-blur-lg p-6 rounded-2xl border border-white/20">
+                        <div>
+                            <label class="text-xs font-bold uppercase text-indigo-200 ml-1">¿Qué necesitas?</label>
+                            <input v-model="form.item" type="text" placeholder="Ej. Unas copias, café de vainilla..." class="w-full bg-white/90 text-gray-900 border-0 rounded-xl p-4 mt-1 focus:ring-2 focus:ring-white placeholder-gray-400">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-xs font-bold uppercase text-indigo-200 ml-1">Origen</label>
+                                <input v-model="form.origen" type="text" placeholder="Recoger en..." class="w-full bg-white/90 text-gray-900 border-0 rounded-xl p-3 mt-1 text-sm focus:ring-2 focus:ring-white">
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold uppercase text-indigo-200 ml-1">Destino</label>
+                                <input v-model="form.destino" type="text" placeholder="Entregar en..." class="w-full bg-white/90 text-gray-900 border-0 rounded-xl p-3 mt-1 text-sm focus:ring-2 focus:ring-white">
+                            </div>
+                        </div>
+                        <div class="relative">
+                            <label class="text-xs font-bold uppercase text-indigo-200 ml-1">Tu Oferta ($)</label>
+                            <input v-model="form.precio" type="number" placeholder="0.00" class="w-full bg-white/90 text-gray-900 font-bold border-0 rounded-xl p-4 mt-1 focus:ring-2 focus:ring-white pl-8">
+                            <span class="absolute left-4 top-[2.4rem] text-gray-500 font-bold">$</span>
+                        </div>
+                        <button @click="crearPedido" class="w-full bg-white text-indigo-600 font-bold py-4 rounded-xl hover:bg-indigo-50 transition shadow-lg mt-2">
+                            Lanzar Solicitud
                         </button>
                     </div>
                 </div>
             </div>
-            
-            <div class="bg-indigo-50 p-6 rounded-2xl border border-indigo-100">
-                <div class="mb-4">
-                    <h3 class="font-bold text-indigo-900 flex items-center gap-2"><i class="ph ph-magic-wand"></i> ¿No encuentras lo que buscas?</h3>
-                    <p class="text-sm text-indigo-700">Pide algo personalizado y un socio te responderá.</p>
-                </div>
-                
-                <div class="space-y-3">
-                    <input v-model="form.item" type="text" placeholder="¿Qué necesitas? (Ej. Unas copias, un café específico)" class="w-full bg-white border border-gray-200 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <div class="flex gap-3">
-                        <input v-model="form.origen" type="text" placeholder="Recoger en..." class="w-full bg-white border border-gray-200 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <input v-model="form.destino" type="text" placeholder="Entregar en..." class="w-full bg-white border border-gray-200 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    </div>
-                    <div class="relative">
-                        <span class="absolute left-3 top-2.5 text-gray-500 font-bold">$</span>
-                        <input v-model="form.precio" type="number" placeholder="Tu oferta" class="w-full bg-white border border-gray-200 rounded-lg p-3 pl-7 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    </div>
-                    <button @click="crearPedido" class="w-full bg-indigo-600 text-white font-bold py-3 rounded-lg hover:bg-indigo-700 transition">
-                        Lanzar Solicitud
-                    </button>
-                </div>
-            </div>
         </div>
 
-        <div v-if="view === 'historial'" class="p-6 lg:p-10 max-w-3xl mx-auto w-full">
-            <button @click="view = 'home'" class="mb-4 text-gray-500 hover:text-black flex items-center gap-2"><i class="ph ph-arrow-left"></i> Volver</button>
-            <h1 class="text-2xl font-bold mb-6">Historial Completo</h1>
+        <div v-if="view === 'historial'" class="p-6 lg:p-10 max-w-3xl mx-auto w-full pb-20">
+            <div class="flex items-center gap-4 mb-8">
+                <button @click="view = 'home'" class="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition shadow-sm">
+                    <i class="ph ph-arrow-left text-lg"></i>
+                </button>
+                <h1 class="text-3xl font-bold">Historial Completo</h1>
+            </div>
 
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 divide-y divide-gray-100">
-                <div v-for="h in combinedHistory" :key="h.uniqueId" class="p-4 flex justify-between items-center hover:bg-gray-50 transition">
-                    <div class="flex items-center gap-4">
-                         <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center text-gray-500">
-                            <i :class="h.icono || 'ph-receipt'"></i>
+            <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                <div v-for="(h, index) in combinedHistory" :key="h.uniqueId" 
+                     class="p-5 flex justify-between items-center transition hover:bg-gray-50 border-b border-gray-100 last:border-0">
+                    <div class="flex items-center gap-5">
+                         <div class="w-12 h-12 rounded-2xl flex items-center justify-center overflow-hidden flex-shrink-0" 
+                              :class="index === 0 ? 'bg-indigo-100 text-indigo-600' : 'bg-gray-100 text-gray-500'">
+                            <img v-if="h.image" :src="h.image" class="w-full h-full object-cover">
+                            <i v-else :class="['ph', h.icono || 'ph-receipt']" class="text-xl"></i>
                         </div>
                         <div>
-                            <p class="font-bold text-gray-800">{{ h.item }}</p>
-                            <p class="text-xs text-gray-400">{{ h.fecha }} • {{ h.socio || 'Socio' }}</p>
+                            <p class="font-bold text-gray-900 text-lg">{{ h.item }}</p>
+                            <div class="flex items-center gap-2 text-xs text-gray-500 mt-1">
+                                <span>{{ h.fecha }}</span>
+                                <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
+                                <span>{{ h.socio || 'Socio' }}</span>
+                            </div>
                         </div>
                     </div>
-                    <span class="font-mono font-bold text-gray-600">${{ h.precio }}</span>
+                    <div class="text-right">
+                        <span class="block font-bold text-gray-900">${{ h.precio }}</span>
+                        <span class="text-xs text-green-600 font-medium bg-green-50 px-2 py-0.5 rounded-md">Entregado</span>
+                    </div>
                 </div>
-                <div v-if="combinedHistory.length === 0" class="p-8 text-center text-gray-400">No hay historial.</div>
+                <div v-if="combinedHistory.length === 0" class="p-12 text-center">
+                    <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-400 text-2xl"><i class="ph ph-ghost"></i></div>
+                    <p class="text-gray-400">No hay historial disponible aún.</p>
+                </div>
             </div>
         </div>
 
         <transition name="fade">
-            <div v-if="showOrderSent" class="fixed bottom-6 right-6 bg-gray-900 text-white px-6 py-3 rounded-lg shadow-2xl z-50 flex items-center gap-3">
-                <i class="ph ph-check-circle text-green-400 text-xl"></i>
+            <div v-if="showOrderSent" class="fixed bottom-8 left-1/2 transform -translate-x-1/2 md:translate-x-0 md:left-auto md:right-8 bg-gray-900 text-white pl-4 pr-6 py-4 rounded-2xl shadow-2xl z-50 flex items-center gap-4 min-w-[300px] border border-gray-800">
+                <div class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center text-white text-xl animate-pulse">
+                    <i class="ph ph-check"></i>
+                </div>
                 <div>
                     <p class="font-bold text-sm">¡Solicitud Enviada!</p>
-                    <p class="text-xs text-gray-400">Esperando confirmación...</p>
+                    <p class="text-xs text-gray-400 mt-0.5">Buscando socio cercano...</p>
                 </div>
             </div>
         </transition>
@@ -262,42 +344,36 @@
             // --- ESTADO GENERAL ---
             const view = ref('home');
             const showOrderSent = ref(false);
-            const initError = ref('');
 
-            // --- USUARIO & AUTH (LocalStorage) ---
+            // --- USUARIO ---
             const userLogged = ref(!!localStorage.getItem('ufood_user'));
             const userName = ref(localStorage.getItem('ufood_user') || '');
-
-            // --- LOGO ---
-            // Intenta cargar logo personalizado o usa placeholder
             const logoSrc = ref(localStorage.getItem('ufood_logo') || '');
             const logoFailed = ref(false);
 
-            // --- DATOS (Productos & Historial) ---
+            // --- DATOS ---
             const defaultProducts = [
-                { id: 1, nombre: 'Combo Hamb. Clásico', descripcion: 'Hamburguesa con queso + papas', precio: 55, socio: 'BurgerKing Local', tiempoEntrega: '15 min' },
-                { id: 2, nombre: 'Burritos Norteños', descripcion: '2 burritos de machaca', precio: 45, socio: 'Doña Pelo', tiempoEntrega: '10 min' },
-                { id: 3, nombre: 'Café + Dona', descripcion: 'Americano grande y dona chocolate', precio: 30, socio: 'Cafetería Fac.', tiempoEntrega: '5 min' },
-                { id: 4, nombre: 'Impresiones BN', descripcion: 'Paquete de 20 hojas', precio: 15, socio: 'Papelería Alex', tiempoEntrega: '5 min' }
+                { id: 1, nombre: 'Combo Whopper Jr.', descripcion: 'Hamburguesa con queso + papas chicas.', precio: 85, socio: 'BurgerKing Campus', tiempoEntrega: '15 min', image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=800' },
+                { id: 2, nombre: 'Burritos de Machaca', descripcion: '2 burritos grandes harina.', precio: 55, socio: 'Cafetería Central', tiempoEntrega: '10 min', image: 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&q=80&w=800' },
+                { id: 3, nombre: 'Americano + Dona', descripcion: 'Café tostado medio y dona.', precio: 45, socio: 'Coffee Lab', tiempoEntrega: '5 min', image: 'https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&fit=crop&q=80&w=800' },
+                { id: 4, nombre: 'Kit Examen', descripcion: 'Lápiz, borrador y calculadora.', precio: 35, socio: 'Papelería Fac.', tiempoEntrega: '5 min', image: 'https://images.unsplash.com/photo-1583521214690-73421a1829a9?auto=format&fit=crop&q=80&w=800' }
             ];
             
-            // Cargar productos de LS o usar default
             const productos = ref(JSON.parse(localStorage.getItem('ufood_products') || JSON.stringify(defaultProducts)));
 
-            // --- PEDIDO ACTIVO (Estado Reactivo) ---
+            // --- ESTADO PEDIDO ---
             const pedidoActivo = ref(null);
-            const estado = ref(0); // 0:Nada, 1:Enviado, 2:Aceptado, 3:En camino, 4:Entregado
+            const estado = ref(0); 
             const progreso = ref(0);
             const form = ref({ item: '', origen: '', destino: '', precio: '' });
 
             // --- HISTORIAL ---
+            // Le agregué una imagen por defecto al historial estático para probar
             const historialStatic = ref([
-                { id: 99, item: 'Pizza Individual', fecha: 'Ayer', precio: 40, icono: 'ph-pizza', socio: 'Pizzas Chidas' }
+                { id: 99, item: 'Pizza Peperoni Ind.', fecha: 'Ayer', precio: 60, icono: 'ph-pizza', socio: 'Pizzas Chidas', image: 'https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&q=80&w=800' }
             ]);
-            // Pedidos guardados en LS
             const userOrders = ref([]);
 
-            // Computada para mezclar historial estático y dinámico
             const combinedHistory = computed(() => {
                 const dinamicos = userOrders.value.map(o => ({
                     ...o, 
@@ -306,11 +382,10 @@
                     icono: 'ph-shopping-bag'
                 }));
                 const estaticos = historialStatic.value.map(h => ({...h, uniqueId: `st-${h.id}`}));
-                return [...dinamicos, ...estaticos].sort((a,b) => b.id - a.id); // Más reciente primero
+                return [...dinamicos, ...estaticos].sort((a,b) => b.id - a.id); 
             });
 
-            // --- MÉTODOS ---
-
+            // --- LOGICA ---
             const cargarOrdenesLS = () => {
                 const raw = localStorage.getItem('ufood_orders');
                 userOrders.value = raw ? JSON.parse(raw) : [];
@@ -326,25 +401,22 @@
                 estado.value = 1; progreso.value = 10;
                 showOrderSent.value = true;
                 setTimeout(() => showOrderSent.value = false, 3000);
-
-                setTimeout(() => { estado.value = 2; progreso.value = 40; }, 2500); // Aceptado
-                setTimeout(() => { estado.value = 3; progreso.value = 75; }, 5000); // En camino
-                setTimeout(() => { estado.value = 4; progreso.value = 100; }, 8000); // Llegó
+                setTimeout(() => { estado.value = 2; progreso.value = 40; }, 2500);
+                setTimeout(() => { estado.value = 3; progreso.value = 75; }, 5000);
+                setTimeout(() => { estado.value = 4; progreso.value = 100; }, 8000);
             };
 
             const crearPedido = () => {
                 if(!userLogged.value) { goToLogin(); return; }
-                if(!form.value.item || !form.value.precio) return alert("Llena los datos porfa");
+                if(!form.value.item || !form.value.precio) return alert("Faltan datos");
 
                 pedidoActivo.value = { 
                     item: form.value.item, 
                     precio: form.value.precio, 
                     socio: 'Socio Asignado', 
-                    origen: form.value.origen, 
-                    destino: form.value.destino 
+                    // No tiene imagen por defecto
                 };
                 
-                // Guardar en historial
                 guardarOrdenLS({
                     id: Date.now(),
                     item: form.value.item,
@@ -355,12 +427,13 @@
 
                 view.value = 'home';
                 simularProceso();
-                form.value = { item: '', origen: '', destino: '', precio: '' }; // Reset form
+                form.value = { item: '', origen: '', destino: '', precio: '' };
             };
 
             const comprarProducto = (p) => {
                 if(!userLogged.value) { goToLogin(); return; }
                 
+                // Pasamos la imagen al pedido activo y al historial
                 pedidoActivo.value = { ...p };
                 
                 guardarOrdenLS({
@@ -368,40 +441,34 @@
                     item: p.nombre,
                     precio: p.precio,
                     socio: p.socio,
-                    estado: 'Pendiente'
+                    estado: 'Pendiente',
+                    image: p.image // Guardamos la URL de la imagen
                 });
-
                 view.value = 'home';
                 simularProceso();
             };
 
             const cancelarPedido = () => {
-                if(confirm("¿Cancelar este pedido?")) {
-                    pedidoActivo.value = null;
-                    estado.value = 0;
-                    progreso.value = 0;
-                }
+                if(confirm("¿Cancelar?")) { pedidoActivo.value = null; estado.value = 0; }
             };
 
             const finalizar = () => {
-                alert("¡Pedido entregado! Gracias por usar UFood.");
+                alert("¡Entregado!");
                 pedidoActivo.value = null;
                 estado.value = 0;
             };
 
-            // --- AUTH & DEMO UTILS ---
-            const goToLogin = () => window.location.href = 'login.html'; // Asegúrate de tener este archivo o cambia la lógica
+            const goToLogin = () => window.location.href = 'login.html';
             
             const logoutUser = () => {
                 if(confirm("¿Salir?")) {
                     localStorage.removeItem('ufood_user');
                     userLogged.value = false;
-                    userName.value = '';
                 }
             };
 
             const seedDemo = () => {
-                if(confirm("¿Restaurar datos de prueba?")) {
+                if(confirm("¿Restaurar?")) {
                     localStorage.removeItem('ufood_orders');
                     localStorage.setItem('ufood_products', JSON.stringify(defaultProducts));
                     location.reload();
@@ -410,28 +477,18 @@
 
             onMounted(() => {
                 cargarOrdenesLS();
-                // Listener para sincronizar pestañas si se actualiza el LS en otro lado
-                window.addEventListener('storage', (e) => {
-                    if(e.key === 'ufood_orders') cargarOrdenesLS();
-                    if(e.key === 'ufood_user') {
-                        userLogged.value = !!e.newValue;
-                        userName.value = e.newValue || '';
-                    }
-                });
+                // Actualizar productos si no tienen imagen (fix legacy data)
+                const prods = JSON.parse(localStorage.getItem('ufood_products') || '[]');
+                if(prods.length > 0 && !prods[0].image) {
+                     localStorage.setItem('ufood_products', JSON.stringify(defaultProducts));
+                     productos.value = defaultProducts;
+                }
             });
 
             return {
-                view,
-                logoSrc, logoFailed,
-                userLogged, userName,
-                productos,
-                pedidoActivo, estado, progreso,
-                form,
-                combinedHistory,
-                showOrderSent,
-                // Actions
-                crearPedido, comprarProducto, cancelarPedido, finalizar,
-                goToLogin, logoutUser, seedDemo
+                view, logoSrc, logoFailed, userLogged, userName, productos,
+                pedidoActivo, estado, progreso, form, combinedHistory, showOrderSent,
+                crearPedido, comprarProducto, cancelarPedido, finalizar, goToLogin, logoutUser, seedDemo
             }
         }
     }).mount('#app');
