@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UFood - Dashboard Socio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        /* Ocultar scrollbar visualmente pero permitir scroll */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .fade-enter-active, .fade-leave-active { transition: opacity 0.3s ease; }
+        .fade-enter-from, .fade-leave-to { opacity: 0; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased">
+
+<div id="app" class="flex h-screen overflow-hidden">
+
+    <aside class="w-72 bg-white border-r border-gray-100 flex-col hidden md:flex shadow-[4px_0_24px_rgba(0,0,0,0.02)] z-10">
+        <div class="p-8 flex flex-col items-center justify-center gap-4">
+            <div class="relative">
+                <div class="w-24 h-24 rounded-full p-1 bg-gradient-to-tr from-indigo-500 to-purple-500 shadow-lg">
+                    <img :src="logoSrc" @error="logoFailed = true" v-if="useLogo && !logoFailed" class="w-full h-full rounded-full object-cover border-4 border-white">
+                    <div v-else class="w-full h-full rounded-full bg-white flex items-center justify-center text-2xl font-bold text-indigo-600">UF</div>
+                </div>
+                <div class="absolute bottom-1 right-1 w-6 h-6 bg-green-500 border-4 border-white rounded-full"></div>
+            </div>
+            
+            <div class="text-center">
+                <h2 class="text-lg font-bold text-gray-900">{{ socioName || 'Socio' }}</h2>
+                <span class="px-3 py-1 bg-indigo-50 text-indigo-700 rounded-full text-xs font-bold inline-block mt-1">
+                    Verificado
+                </span>
+            </div>
+        </div>
+        
+        <nav class="flex-1 px-6 space-y-2 mt-2">
+            <button @click="tab = 'dashboard'" :class="tab === 'dashboard' ? 'bg-gray-900 text-white shadow-lg shadow-indigo-500/20' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'" class="w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl font-semibold transition-all duration-200 text-left">
+                <i class="ph ph-squares-four text-xl"></i> Dashboard
+            </button>
+            <button @click="tab = 'market'" :class="tab === 'market' ? 'bg-gray-900 text-white shadow-lg shadow-indigo-500/20' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'" class="w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl font-semibold transition-all duration-200 text-left relative">
+                <i class="ph ph-list-magnifying-glass text-xl"></i> Solicitudes 
+                <span v-if="solicitudes.length > 0" class="absolute right-4 bg-red-500 text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-bold border-2 border-white">{{ solicitudes.length }}</span>
+            </button>
+            <button @click="tab = 'products'" :class="tab === 'products' ? 'bg-gray-900 text-white shadow-lg shadow-indigo-500/20' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'" class="w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl font-semibold transition-all duration-200 text-left">
+                <i class="ph ph-basket text-xl"></i> Mis Productos
+            </button>
+            <button @click="tab = 'earnings'" :class="tab === 'earnings' ? 'bg-gray-900 text-white shadow-lg shadow-indigo-500/20' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'" class="w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl font-semibold transition-all duration-200 text-left">
+                <i class="ph ph-wallet text-xl"></i> Ganancias
+            </button>
+        </nav>
+
+        <div class="p-6">
+            <button @click="logoutSocio" class="w-full flex items-center justify-center gap-2 text-red-500 hover:bg-red-50 py-3 rounded-xl transition font-bold text-sm">
+                <i class="ph ph-sign-out text-lg"></i> Cerrar Sesión
+            </button>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col h-screen overflow-y-auto bg-gray-50/50">
+        
+        <header class="bg-white border-b border-gray-100 p-4 sticky top-0 z-30 md:hidden flex justify-between items-center shadow-sm">
+            <div class="font-bold text-xl text-indigo-600">UFood Socio</div>
+            <button @click="toggleMenu" class="text-2xl text-gray-600"><i class="ph ph-list"></i></button>
+        </header>
+
+        <div v-if="menuOpen" class="fixed inset-0 bg-black/50 z-40 md:hidden" @click="menuOpen = false"></div>
+        <div v-if="menuOpen" class="fixed right-0 top-0 bottom-0 w-64 bg-white z-50 p-6 shadow-2xl flex flex-col gap-4 md:hidden">
+            <h2 class="font-bold text-xl mb-4">Menú</h2>
+            <button @click="tab='dashboard'; menuOpen=false" class="text-left font-medium p-2 hover:bg-gray-50 rounded">Dashboard</button>
+            <button @click="tab='market'; menuOpen=false" class="text-left font-medium p-2 hover:bg-gray-50 rounded">Solicitudes</button>
+            <button @click="tab='products'; menuOpen=false" class="text-left font-medium p-2 hover:bg-gray-50 rounded">Productos</button>
+            <button @click="tab='earnings'; menuOpen=false" class="text-left font-medium p-2 hover:bg-gray-50 rounded">Ganancias</button>
+            <button @click="logoutSocio" class="text-left font-bold text-red-500 p-2 mt-auto">Cerrar Sesión</button>
+        </div>
+
+        <div class="p-6 lg:p-10 max-w-7xl mx-auto w-full pb-20">
+            
+            <div v-if="!socioLogged" class="bg-white p-12 rounded-3xl border border-gray-100 shadow-xl text-center max-w-md mx-auto mt-20">
+                <div class="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-6 text-3xl">
+                    <i class="ph ph-lock-key"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-3 text-gray-900">Acceso Restringido</h3>
+                <p class="text-gray-500 mb-8">Debes iniciar sesión como socio para gestionar tus pedidos.</p>
+                <a href="login.html?role=socio" class="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-xl font-bold transition shadow-lg shadow-indigo-500/30">Ir a Login</a>
+            </div>
+
+            <div v-if="socioLogged">
+                
+                <div v-if="tab === 'dashboard'">
+                    <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+                        <div>
+                            <h1 class="text-3xl font-bold text-gray-900 mb-2">Panel de Control</h1>
+                            <p class="text-gray-500">Resumen de tu actividad hoy, {{ new Date().toLocaleDateString() }}.</p>
+                        </div>
+                        <div class="flex gap-2">
+                             <button @click="seedEarnings(3)" class="text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 px-3 py-2 rounded-lg font-bold transition">
+                                <i class="ph ph-magic-wand"></i> Demo Data
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition group">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center text-green-600 text-2xl group-hover:bg-green-500 group-hover:text-white transition-colors">
+                                    <i class="ph ph-currency-dollar"></i>
+                                </div>
+                                <span class="text-xs font-bold text-green-600 bg-green-50 px-2 py-1 rounded">+12%</span>
+                            </div>
+                            <p class="text-gray-500 text-sm font-medium">Ganancias Hoy</p>
+                            <h3 class="text-3xl font-bold text-gray-900">${{ stats.earningsToday.toFixed(2) }}</h3>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition group">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="w-12 h-12 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600 text-2xl group-hover:bg-indigo-500 group-hover:text-white transition-colors">
+                                    <i class="ph ph-package"></i>
+                                </div>
+                                <span class="text-xs font-bold text-gray-400 bg-gray-100 px-2 py-1 rounded">Total</span>
+                            </div>
+                            <p class="text-gray-500 text-sm font-medium">Entregas Hoy</p>
+                            <h3 class="text-3xl font-bold text-gray-900">{{ stats.deliveriesToday }}</h3>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition group">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="w-12 h-12 bg-yellow-50 rounded-xl flex items-center justify-center text-yellow-600 text-2xl group-hover:bg-yellow-500 group-hover:text-white transition-colors">
+                                    <i class="ph ph-star-fill"></i>
+                                </div>
+                            </div>
+                            <p class="text-gray-500 text-sm font-medium">Calificación</p>
+                            <h3 class="text-3xl font-bold text-gray-900">4.9</h3>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden mb-8">
+                        <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+                            <div>
+                                <h3 class="font-bold text-lg text-gray-900">Pedidos en Curso</h3>
+                                <p class="text-xs text-gray-500">Gestiona tus entregas activas</p>
+                            </div>
+                            <span v-if="activas.length > 0" class="bg-indigo-600 text-white text-xs px-3 py-1 rounded-full font-bold animate-pulse">{{ activas.length }} Activos</span>
+                        </div>
+                        
+                        <div v-if="activas.length === 0" class="p-10 text-center flex flex-col items-center justify-center">
+                            <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center text-gray-300 text-3xl mb-4">
+                                <i class="ph ph-moped"></i>
+                            </div>
+                            <h4 class="font-bold text-gray-900 text-lg">Todo tranquilo por ahora</h4>
+                            <p class="text-gray-500 mb-6 max-w-xs">No tienes pedidos activos. Ve a la pestaña de Solicitudes para tomar uno.</p>
+                            <button @click="tab = 'market'" class="bg-gray-900 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-indigo-600 transition">Ver Solicitudes</button>
+                        </div>
+
+                        <div v-else class="divide-y divide-gray-100">
+                            <div v-for="pedido in activas" :key="pedido.id" class="p-6 hover:bg-gray-50 transition flex flex-col md:flex-row items-start md:items-center gap-6">
+                                <div class="w-full md:w-20 h-20 bg-gray-200 rounded-xl overflow-hidden flex-shrink-0">
+                                    <img :src="getImg(pedido)" class="w-full h-full object-cover">
+                                </div>
+                                
+                                <div class="flex-1">
+                                    <div class="flex justify-between items-start">
+                                        <div>
+                                            <h4 class="font-bold text-lg text-gray-900">{{ pedido.item }}</h4>
+                                            <p class="text-sm text-gray-500 mb-2">Cliente: <span class="font-bold text-gray-700">{{ pedido.cliente }}</span></p>
+                                        </div>
+                                        <span class="bg-indigo-50 text-indigo-700 text-xs font-bold px-2 py-1 rounded">En curso</span>
+                                    </div>
+                                    
+                                    <div class="flex flex-col sm:flex-row gap-4 mt-2 text-sm text-gray-600">
+                                        <div class="flex items-center gap-2">
+                                            <i class="ph ph-map-pin text-indigo-500"></i> {{ pedido.origen }}
+                                        </div>
+                                        <div class="hidden sm:block text-gray-300">|</div>
+                                        <div class="flex items-center gap-2">
+                                            <i class="ph ph-flag text-red-500"></i> {{ pedido.destino }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="w-full md:w-auto flex flex-row md:flex-col justify-between items-end gap-3">
+                                    <span class="font-bold text-xl text-gray-900">${{ pedido.tarifa }}</span>
+                                    <button @click="completarEntrega(pedido)" class="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-xl font-bold text-sm shadow-lg shadow-green-500/20 transition transform active:scale-95 w-full md:w-auto">
+                                        Finalizar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="tab === 'market'">
+                    <div class="flex items-center justify-between mb-8">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900">Mercado de Solicitudes</h1>
+                            <p class="text-gray-500">Hay <span class="font-bold text-indigo-600">{{ solicitudes.length }}</span> pedidos esperando socio.</p>
+                        </div>
+                        <button @click="tab = 'dashboard'" class="w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition">
+                            <i class="ph ph-arrow-left"></i>
+                        </button>
+                    </div>
+
+                    <div v-if="solicitudes.length === 0" class="text-center py-20">
+                         <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4 text-gray-400 text-3xl">
+                            <i class="ph ph-coffee"></i>
+                        </div>
+                        <p class="text-gray-500">No hay solicitudes nuevas en este momento.</p>
+                        <button @click="seedEarnings(0); window.location.reload()" class="mt-4 text-indigo-600 font-bold hover:underline">Generar Demo Requests</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div v-for="solicitud in solicitudes" :key="solicitud.id" class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col h-full">
+                            
+                            <div class="h-40 -mx-5 -mt-5 mb-5 overflow-hidden rounded-t-2xl relative">
+                                <img :src="getImg(solicitud)" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                                <div class="absolute top-3 right-3 bg-white/90 backdrop-blur px-3 py-1 rounded-lg text-xs font-bold shadow-sm">
+                                    {{ solicitud.tiempo }} min
+                                </div>
+                                <div class="absolute bottom-3 left-3 bg-gray-900/80 text-white backdrop-blur px-3 py-1 rounded-lg text-xs font-bold shadow-sm">
+                                    {{ solicitud.cliente }}
+                                </div>
+                            </div>
+
+                            <div class="flex-1">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="font-bold text-lg text-gray-900 leading-tight">{{ solicitud.item }}</h3>
+                                    <span class="text-lg font-bold text-indigo-600">${{ solicitud.tarifa }}</span>
+                                </div>
+                                
+                                <div class="space-y-3 mt-4 mb-6">
+                                    <div class="flex items-start gap-3 text-sm text-gray-600">
+                                        <div class="w-6 flex justify-center"><i class="ph ph-map-pin text-indigo-500 text-lg"></i></div>
+                                        <div>
+                                            <span class="text-xs text-gray-400 uppercase font-bold">Recoger</span>
+                                            <div class="font-medium leading-tight">{{ solicitud.origen }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start gap-3 text-sm text-gray-600">
+                                        <div class="w-6 flex justify-center"><i class="ph ph-flag text-red-500 text-lg"></i></div>
+                                        <div>
+                                            <span class="text-xs text-gray-400 uppercase font-bold">Entregar</span>
+                                            <div class="font-medium leading-tight">{{ solicitud.destino }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button @click="aceptarPedido(solicitud)" class="w-full bg-gray-900 text-white font-bold py-3 rounded-xl hover:bg-indigo-600 transition flex justify-center items-center gap-2 shadow-lg shadow-gray-900/10">
+                                Aceptar Pedido <i class="ph ph-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="tab === 'products'">
+                    <div class="mb-8">
+                        <h1 class="text-2xl font-bold text-gray-900">Mis Productos</h1>
+                        <p class="text-gray-500">Agrega fotos atractivas para vender más.</p>
+                    </div>
+
+                    <div class="bg-white p-6 md:p-8 rounded-3xl border border-gray-100 shadow-sm mb-8">
+                        <h3 class="font-bold text-lg mb-6 flex items-center gap-2"><i class="ph ph-plus-circle text-indigo-600"></i> Nuevo Producto</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+                            <input v-model="productoForm.nombre" placeholder="Nombre (ej. Burritos)" class="p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <input v-model="productoForm.precio" type="number" placeholder="Precio ($)" class="p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <input v-model="productoForm.tiempoEntrega" placeholder="Tiempo (ej. 10 min)" class="p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <input v-model="productoForm.image" placeholder="URL Imagen (Opcional)" class="p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                        <div class="flex flex-col md:flex-row gap-4">
+                            <input v-model="productoForm.descripcion" placeholder="Descripción corta del producto..." class="flex-1 p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <button @click="agregarProducto" class="bg-indigo-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-500/20">
+                                Publicar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div v-for="p in misProductos" :key="p.id" class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex gap-4 hover:shadow-md transition">
+                            <div class="w-24 h-24 bg-gray-100 rounded-xl overflow-hidden flex-shrink-0">
+                                <img :src="p.image || getImg(p)" class="w-full h-full object-cover">
+                            </div>
+                            <div class="flex-1 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-start">
+                                        <h4 class="font-bold text-gray-900">{{ p.nombre }}</h4>
+                                        <span class="font-bold text-indigo-600">${{ p.precio }}</span>
+                                    </div>
+                                    <p class="text-xs text-gray-500 line-clamp-2 mt-1">{{ p.descripcion }}</p>
+                                </div>
+                                <div class="flex justify-between items-end mt-2">
+                                    <span class="text-[10px] bg-gray-100 px-2 py-1 rounded text-gray-500 font-bold">{{ p.tiempoEntrega }}</span>
+                                    <button @click="eliminarProducto(p.id)" class="text-red-500 hover:bg-red-50 p-2 rounded-lg transition"><i class="ph ph-trash"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="tab === 'earnings'">
+                    <div class="flex items-center justify-between mb-8">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900">Historial & Ganancias</h1>
+                            <p class="text-gray-500">Tus finanzas al día.</p>
+                        </div>
+                         <button @click="seedEarnings(5)" class="text-sm bg-indigo-50 text-indigo-700 px-4 py-2 rounded-xl font-bold hover:bg-indigo-100 transition">
+                            <i class="ph ph-database"></i> Generar Datos Prueba
+                        </button>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-gray-900 to-indigo-900 rounded-3xl p-8 text-white shadow-xl mb-8 flex flex-col md:flex-row justify-between items-center gap-6">
+                        <div>
+                            <p class="text-indigo-200 font-medium mb-1">Balance Total</p>
+                            <h2 class="text-5xl font-bold">${{ stats.totalEarnings.toFixed(2) }}</h2>
+                        </div>
+                        <div class="flex gap-8">
+                            <div class="text-center">
+                                <p class="text-indigo-200 text-sm mb-1">Hoy</p>
+                                <p class="text-2xl font-bold">+${{ stats.earningsToday.toFixed(2) }}</p>
+                            </div>
+                            <div class="w-px bg-indigo-800"></div>
+                            <div class="text-center">
+                                <p class="text-indigo-200 text-sm mb-1">Entregas</p>
+                                <p class="text-2xl font-bold">{{ stats.deliveriesTotal }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+                        <div class="p-6 border-b border-gray-100 font-bold text-lg">Historial Reciente</div>
+                        
+                        <div v-if="completedList.length === 0" class="p-12 text-center text-gray-400">
+                            <i class="ph ph-receipt text-4xl mb-2 block"></i>
+                            No hay historial aún.
+                        </div>
+
+                        <div v-else class="divide-y divide-gray-100">
+                            <div v-for="c in completedList" :key="c.id" class="p-5 flex items-center justify-between hover:bg-gray-50 transition">
+                                <div class="flex items-center gap-4">
+                                    <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+                                        <i class="ph ph-check font-bold"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-bold text-gray-900">{{ c.item }}</p>
+                                        <p class="text-xs text-gray-400">{{ new Date(c.id).toLocaleString() }} • Cliente: {{ c.comprador || c.cliente }}</p>
+                                    </div>
+                                </div>
+                                <span class="font-bold text-gray-900 text-lg">+${{ c.precio || c.tarifa }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    const { createApp, ref, onMounted, computed } = Vue;
+
+    createApp({
+        setup() {
+            const tab = ref('dashboard');
+            // Auth Simulation
+            const socioLogged = ref(!!localStorage.getItem('ufood_socio'));
+            const socioName = ref(localStorage.getItem('ufood_socio') || '');
+            
+            if(!socioLogged.value) {
+                // Si no hay login, mostrar pantalla de bloqueo en lugar de redirect duro para la demo
+                // window.location.href = 'login.html'; 
+            }
+
+            const logoutSocio = () => {
+                if(confirm('¿Cerrar sesión de socio?')){
+                    socioLogged.value = false;
+                    socioName.value = '';
+                    localStorage.removeItem('ufood_socio');
+                    window.location.href = 'login.html';
+                }
+            };
+
+            const logoSrc = ref(localStorage.getItem('ufood_logo') || 'src/logo.png');
+            const logoFailed = ref(false);
+            const useLogo = ref(localStorage.getItem('ufood_use_logo') !== 'false');
+            
+            // --- IMAGENES ---
+            const stockImages = {
+                burger: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=200',
+                pizza: 'https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&q=80&w=200',
+                coffee: 'https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&fit=crop&q=80&w=200',
+                tech: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&q=80&w=200',
+                stationery: 'https://images.unsplash.com/photo-1583521214690-73421a1829a9?auto=format&fit=crop&q=80&w=200',
+                default: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=200'
+            };
+
+            const getImg = (item) => {
+                if(item.image) return item.image;
+                const name = (item.item || item.nombre || '').toLowerCase();
+                if(name.includes('hambur') || name.includes('burrito')) return stockImages.burger;
+                if(name.includes('pizza')) return stockImages.pizza;
+                if(name.includes('cafe') || name.includes('café') || name.includes('bebida')) return stockImages.coffee;
+                if(name.includes('kit') || name.includes('cargador') || name.includes('usb')) return stockImages.tech;
+                if(name.includes('copias') || name.includes('papel') || name.includes('lápiz')) return stockImages.stationery;
+                return stockImages.default;
+            };
+
+            // --- DATA ---
+            const solicitudes = ref([]);
+            const activas = ref([]);
+            const misProductos = ref(JSON.parse(localStorage.getItem('ufood_products') || '[]'));
+            
+            // Default products if empty
+            if(misProductos.value.length === 0) {
+                misProductos.value = [
+                    { id: 1, nombre: 'Combo Hamburguesa', descripcion: 'Hamburguesa doble queso + papas', precio: 85, tiempoEntrega: '15 min', image: stockImages.burger },
+                    { id: 2, nombre: 'Café del Día', descripcion: 'Americano 12oz', precio: 25, tiempoEntrega: '5 min', image: stockImages.coffee }
+                ];
+                localStorage.setItem('ufood_products', JSON.stringify(misProductos.value));
+            }
+
+            const productoForm = ref({ nombre: '', descripcion: '', precio: '', tiempoEntrega: '', image: '' });
+            const menuOpen = ref(false);
+            const toggleMenu = () => menuOpen.value = !menuOpen.value;
+
+            // --- LOGIC ---
+            const ordersFromLS = () => JSON.parse(localStorage.getItem('ufood_orders') || '[]');
+
+            const aceptarPedido = (solicitud) => {
+                solicitudes.value = solicitudes.value.filter(s => s.id !== solicitud.id);
+                activas.value.push(solicitud);
+                tab.value = 'dashboard';
+                
+                const orders = ordersFromLS().map(o => o.id === solicitud.id ? { ...o, estado: 'aceptado', socio: socioName.value } : o);
+                localStorage.setItem('ufood_orders', JSON.stringify(orders));
+                refreshStats();
+            };
+
+            const completarEntrega = (pedido) => {
+                if(confirm(`¿Finalizar entrega: ${pedido.item}?`)) {
+                    activas.value = activas.value.filter(a => a.id !== pedido.id);
+                    const orders = ordersFromLS().map(o => o.id === pedido.id ? { ...o, estado: 'entregado' } : o);
+                    localStorage.setItem('ufood_orders', JSON.stringify(orders));
+                    refreshStats();
+                }
+            };
+
+            const stats = ref({ totalEarnings: 0, earningsToday: 0, deliveriesToday: 0, deliveriesTotal: 0 });
+            const completedList = ref([]);
+
+            const refreshStats = () => {
+                const orders = ordersFromLS();
+                // Filter logic can be simpler for demo: check orders assigned to this socio OR all delivered if simple demo
+                const myOrders = orders.filter(o => o.socio === socioName.value || o.estado === 'entregado'); 
+                
+                // Actualizar solicitudes desde LS
+                solicitudes.value = orders.filter(o => o.estado === 'nuevo' || o.estado === 'Pendiente');
+                
+                // Buscar activas en LS si recargamos página
+                const myActive = orders.filter(o => o.estado === 'aceptado' && o.socio === socioName.value);
+                // Merge con las que tenemos en memoria para no duplicar visualmente si ya están
+                // Para simplificar demo: usamos lo de LS como verdad
+                if(activas.value.length === 0) activas.value = myActive;
+
+                const delivered = myOrders.filter(o => o.estado === 'entregado');
+                const today = new Date().toDateString();
+
+                stats.value.totalEarnings = delivered.reduce((acc, o) => acc + (parseFloat(o.precio || o.tarifa) || 0), 0);
+                stats.value.deliveriesTotal = delivered.length;
+                stats.value.deliveriesToday = delivered.filter(o => new Date(o.id).toDateString() === today).length;
+                stats.value.earningsToday = delivered.filter(o => new Date(o.id).toDateString() === today).reduce((acc, o) => acc + (parseFloat(o.precio || o.tarifa) || 0), 0);
+
+                completedList.value = delivered.sort((a,b) => b.id - a.id);
+            };
+
+            const seedEarnings = (count = 3) => {
+                const base = ordersFromLS();
+                const newOrders = [];
+                const names = ['Ana G.', 'Carlos R.', 'Sofia M.', 'Luis P.', 'Mariana L.'];
+                const items = [
+                    { name: 'Hamburguesa Doble', price: 90 },
+                    { name: 'Kit Arduino', price: 150 },
+                    { name: 'Café Grande', price: 45 },
+                    { name: 'Impresiones A4', price: 20 },
+                    { name: 'Pizza Individual', price: 75 }
+                ];
+
+                for(let i=0; i<count; i++){
+                    const item = items[Math.floor(Math.random() * items.length)];
+                    newOrders.push({
+                        id: Date.now() - (i * 1000000), // Diferentes tiempos
+                        item: item.name,
+                        cliente: names[Math.floor(Math.random() * names.length)],
+                        tarifa: item.price,
+                        precio: item.price,
+                        socio: socioName.value,
+                        origen: 'Cafetería',
+                        destino: 'Edificio ' + String.fromCharCode(65+i),
+                        estado: i === 0 ? 'nuevo' : 'entregado', // Uno nuevo, resto entregados
+                        tiempo: Math.floor(Math.random() * 15) + 5
+                    });
+                }
+                
+                localStorage.setItem('ufood_orders', JSON.stringify([...base, ...newOrders]));
+                refreshStats();
+                if(count > 0) alert('¡Datos de prueba generados!');
+            };
+
+            const agregarProducto = () => {
+                if(!productoForm.value.nombre || !productoForm.value.precio) return alert('Completa datos básicos');
+                misProductos.value.push({
+                    id: Date.now(),
+                    ...productoForm.value,
+                    precio: parseFloat(productoForm.value.precio)
+                });
+                localStorage.setItem('ufood_products', JSON.stringify(misProductos.value));
+                productoForm.value = { nombre: '', descripcion: '', precio: '', tiempoEntrega: '', image: '' };
+            };
+
+            const eliminarProducto = (id) => {
+                if(confirm('¿Borrar?')) {
+                    misProductos.value = misProductos.value.filter(p => p.id !== id);
+                    localStorage.setItem('ufood_products', JSON.stringify(misProductos.value));
+                }
+            };
+
+            onMounted(() => {
+                // Auto seed si está vacío
+                if(ordersFromLS().length === 0 && socioLogged.value) {
+                    seedEarnings(4);
+                } else {
+                    refreshStats();
+                }
+
+                window.addEventListener('storage', (e) => {
+                    if(e.key === 'ufood_orders') refreshStats();
+                });
+            });
+
+            return {
+                tab, socioLogged, socioName, logoSrc, logoFailed, useLogo,
+                solicitudes, activas, misProductos, productoForm,
+                menuOpen, toggleMenu, logoutSocio,
+                aceptarPedido, completarEntrega, agregarProducto, eliminarProducto,
+                stats, completedList, seedEarnings, getImg
+            }
+        }
+    }).mount('#app');
+</script>
+
+</body>
+</html>
